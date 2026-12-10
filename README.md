@@ -64,6 +64,7 @@ Node.js and async/webhook examples are in the [endpoint documentation](https://c
 | `device` | `desktop`, `mobile`, `ios` or `android` | `desktop` |
 | `hl` | Interface language, as Google's own `hl` (`en`, `de`, `pt-BR`). Overrides the language cloro derives from the country | Derived from `country` |
 | `pages` | Number of result pages to return | `1` |
+| `udm` | `14` searches Google's Web tab, which lists web links only. No other value is accepted | – |
 | `include.aioverview` | Send `{"markdown": true}` to get the AI Overview block, with Markdown | – |
 | `include.html` | Return URLs to the full HTML, one per page (expire after 24h) | `false` |
 
