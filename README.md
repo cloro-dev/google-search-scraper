@@ -11,7 +11,7 @@ In short, cloro's Google Search API:
 - runs a new Google search for each request, so the results are not from a cached index;
 - returns the raw HTML of each page beside the parsed JSON, at no extra credit cost (`include.html`);
 - targets a country, a city (`location` or `uule`), a language (`hl`) and a device (`desktop`, `mobile`, `ios`, `android`);
-- returns up to 10 pages (100 results) in one response with `pages`, after Google removed `num=100`;
+- returns up to 3 pages in one response with `pages` on any device, and up to 10 pages (100 results) on a phone with `infiniteScroll`;
 - has an official [Python SDK](https://github.com/cloro-dev/cloro-python), an official [Node SDK](https://github.com/cloro-dev/cloro-node) and a hosted [MCP server](https://cloro.com/docs/integrations/mcp);
 - runs its own proxies and automatic retries, so you solve no CAPTCHAs, and bills only successful requests.
 
@@ -63,7 +63,8 @@ Node.js and async/webhook examples are in the [endpoint documentation](https://c
 | `uule` | Pre-encoded Google UULE string. Mutually exclusive with `location` | – |
 | `device` | `desktop`, `mobile`, `ios` or `android` | `desktop` |
 | `hl` | Interface language, as Google's own `hl` (`en`, `de`, `pt-BR`). Overrides the language cloro derives from the country | Derived from `country` |
-| `pages` | Number of result pages to return | `1` |
+| `pages` | Number of result pages to return: up to 3, or up to 10 with `infiniteScroll` | `1` |
+| `infiniteScroll` | Phones only. Loads pages 2 to `pages` below page 1, as Google's phone page does, and returns one page | `false` |
 | `udm` | `14` searches Google's Web tab, which lists web links only. No other value is accepted | – |
 | `include.aioverview` | Send `{"markdown": true}` to get the AI Overview block, with Markdown | – |
 | `include.html` | Return URLs to the full HTML, one per page (expire after 24h) | `false` |
@@ -121,7 +122,7 @@ Live results. cloro runs a new Google search when you send the request, and pars
 
 ### How do I get Google results at depth 100 after `num=100` was removed?
 
-Google removed `num=100` on September 11, 2025, so every provider now paginates at 10 results a page. With cloro, set `pages` from 1 to 10. Each page holds 10 results, and all pages come back in one response. Page 1 costs 3 credits async, and each extra page costs 2 credits more, so 100 results cost 21 credits async, or 23 credits as a sync request ([pricing](https://cloro.com/docs/guides/providers#google-search-multi-page-pricing)).
+Google removed `num=100` on September 11, 2025, so every provider now paginates at 10 results a page. Since December 16, 2026, Google also asks logged-out visitors to sign in on pages 4 and later, on desktop and on phones. With cloro, set `pages` from 1 to 3 on any device. To go deeper, set `device` to `mobile`, `ios` or `android`, `infiniteScroll` to `true` and `pages` up to 10: cloro loads the further pages below page 1, as a phone does, and returns them as one page ([results past page 3](https://cloro.com/docs/api-reference/endpoint/monitor-google#results-past-page-3)). Page 1 costs 3 credits async, and each extra page costs 2 credits more, so 100 results cost 21 credits async, or 23 credits as a sync request ([pricing](https://cloro.com/docs/guides/providers#google-search-multi-page-pricing)).
 
 ### Do I need my own proxies, and who handles CAPTCHAs and blocks?
 
@@ -137,7 +138,7 @@ cloro has no BigQuery connector, so you write the rows yourself. On your schedul
 
 ### What success rate should you expect from a Google scraping API?
 
-cloro documents an average success rate above 99% ([error handling](https://cloro.com/docs/guides/error-handling)). Google keeps changing its pages and blocking, so the rate moves; the [status page](https://status.cloro.dev) shows live numbers. You run no proxies: cloro makes up to 5 attempts per request. Background: [Google's verification page](https://cloro.com/blog/google-verifying-your-request/) and [SERP API reliability at scale](https://cloro.com/blog/serp-api-reliability-at-scale/).
+cloro documents an average success rate above 99% ([error handling](https://cloro.com/docs/guides/error-handling)). Google keeps changing its pages and blocking, so the rate moves; the [status page](https://status.cloro.com) shows live numbers. You run no proxies: cloro makes up to 5 attempts per request. Background: [Google's verification page](https://cloro.com/blog/google-verifying-your-request/) and [SERP API reliability at scale](https://cloro.com/blog/serp-api-reliability-at-scale/).
 
 ### Does any SERP API return the raw HTML alongside the parsed results?
 
